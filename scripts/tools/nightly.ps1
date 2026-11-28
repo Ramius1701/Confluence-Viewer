@@ -57,9 +57,17 @@ function Get-LatestStable([string[]]$Tags) {
     beta ranks above every earlier beta and below the stable it leads to.
     v0.7.6 on 2026-10-25 gives v0.7.7-beta.20261025.1, then .2…
 #>
-function Get-NextBetaTag([string[]]$Tags, [datetime]$UtcDate) {
-    $stable = Get-LatestStable $Tags
-    if ($stable) { $core = "$($stable.Major).$($stable.Minor).$($stable.Patch + 1)" } else { $core = '0.0.1' }
+function Get-NextBetaTag([string[]]$Tags, [datetime]$UtcDate, [string]$Core = '') {
+    # Confluence Viewer: a run by hand may name the version (the Aurora
+    # Viewer version the beta is built on, e.g. 0.9.14) instead of the patch
+    # after the newest stable one.
+    if ($Core) {
+        if ($Core -notmatch '^\d+\.\d+\.\d+$') { throw "Version '$Core' is not MAJOR.MINOR.PATCH." }
+        $core = $Core
+    } else {
+        $stable = Get-LatestStable $Tags
+        if ($stable) { $core = "$($stable.Major).$($stable.Minor).$($stable.Patch + 1)" } else { $core = '0.0.1' }
+    }
     $day = $UtcDate.ToString('yyyyMMdd', [Globalization.CultureInfo]::InvariantCulture)
     $prefix = "v$core-beta.$day."
     $n = 0

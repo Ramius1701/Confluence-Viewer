@@ -9,7 +9,7 @@
     ./scripts/nightly-tag.ps1 -DryRun
     Prints the tag the next nightly would create here, creates nothing.
 #>
-param([switch]$DryRun)
+param([switch]$DryRun, [string]$Version = $env:NIGHTLY_VERSION)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/tools/nightly.ps1"
 
@@ -20,8 +20,8 @@ if (Test-AlreadyReleased $here) {
     Write-Host "HEAD is already released as $($here -join ', '): no nightly."
     exit 0
 }
-$tag = Get-NextBetaTag $tags ([datetime]::UtcNow)
-$message = @("Aurora Viewer $($tag.TrimStart('v')) (nightly beta)")
+$tag = Get-NextBetaTag $tags ([datetime]::UtcNow) $Version
+$message = @("Confluence Viewer $($tag.TrimStart('v')) (nightly beta)")
 $stable = Get-LatestStable $tags
 $stableMessage = if ($stable) { @(git -C $repo for-each-ref '--format=%(contents)' "refs/tags/$($stable.Tag)") } else { @() }
 # the thresholds of the commit tagged, as a release would take them

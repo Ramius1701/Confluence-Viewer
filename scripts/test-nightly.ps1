@@ -23,6 +23,7 @@ for ($i = 1; $i -lt $order.Count; $i++) {
 # The next beta: the patch after the newest stable, the day, a count.
 $day = [datetime]::new(2026, 10, 25, 3, 0, 0, [DateTimeKind]::Utc)
 Assert-Nightly ((Get-NextBetaTag @('v0.7.5', 'v0.7.6', 'v0.6.9', 'assets-1') $day) -eq 'v0.7.7-beta.20261025.1') 'First beta of the day.'
+Assert-Nightly ((Get-NextBetaTag @('v0.7.6', 'v0.9.14-beta.20261025.1') $day '0.9.14') -eq 'v0.9.14-beta.20261025.2') 'A named version counts its own betas of the day.'
 Assert-Nightly ((Get-NextBetaTag @('v0.7.6', 'v0.7.7-beta.20261025.1', 'v0.7.7-beta.20261025.9') $day) -eq 'v0.7.7-beta.20261025.10') 'Count past 9.'
 Assert-Nightly ((Get-NextBetaTag @('v0.7.6', 'v0.7.7-beta.20261024.3') $day) -eq 'v0.7.7-beta.20261025.1') 'A new day starts again at 1.'
 Assert-Nightly ((Get-NextBetaTag @('v0.7.6', 'v0.7.7', 'v0.7.7-beta.20261025.1') $day) -eq 'v0.7.8-beta.20261025.1') 'After a stable, the next patch.'

@@ -15,6 +15,11 @@ on:
   # schedule of Aurora Viewer (cron '0 11,23 * * *') is off in the fork.
   # Run it from the Actions tab to publish a beta on demand.
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version of the beta, e.g. 0.9.14 (the Aurora Viewer version it is built on). Empty: the patch after the newest stable release.'
+        required: false
+        default: ''
   pull_request:
     paths:
       - .github/workflows/nightly.yml
@@ -50,6 +55,8 @@ jobs:
       - name: Next beta tag
         id: next
         shell: pwsh
+        env:
+          NIGHTLY_VERSION: ${{ inputs.version }}
         run: ./scripts/nightly-tag.ps1
 
   release:
