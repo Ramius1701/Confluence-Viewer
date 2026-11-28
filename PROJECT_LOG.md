@@ -398,3 +398,16 @@ plan above is superseded; it stays on file.
   refresh never replaces an https login with a plain one. README "Grids and encrypted logins". Owner checked
   2026-11-26: https login, the `https://…:8002/` message, Retrieve keeping https. check.ps1 green.
 - The general part (not SecureLogin) goes to Aurora as a PR.
+
+## Merge up to Aurora d7f1119e, beta 0.9.14 (2026-11-29)
+
+- Merged 105 upstream commits (Aurora's v0.9.14 betas): customisable interface (blocks, drawers, saved interfaces),
+  volumetric fog, sun and moon rays, motion blur, rebuilt AO window, en-GB/en-AU locales, `--packaged` for package
+  managers. Conflicts: every locale (taken from Aurora, rebranded; the fork's `login-not-https` key put back in
+  en/fr/ja) and url_scheme.rs (Confluence names in the link handler, Aurora's `--packaged` command line kept). Kept
+  as Aurora, like "Aurora AO": the inventory folder `#Aurora/Aurora Interfaces` for saved interfaces. RELEASE_KEYS
+  still only Confluence's. check.ps1 all green.
+- In the same merge commit: Nightly (Actions tab) takes an optional **version** (e.g. 0.9.14), so a beta follows the
+  Aurora version it is built on instead of the patch after our newest stable (v0.9.11 would have given
+  v0.9.12-beta, below the published v0.9.13-beta). Its tag message says Confluence Viewer. Signed betas can only
+  come from this workflow on main (the `release` environment refuses beta tags).
