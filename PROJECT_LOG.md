@@ -411,3 +411,10 @@ plan above is superseded; it stays on file.
   Aurora version it is built on instead of the patch after our newest stable (v0.9.11 would have given
   v0.9.12-beta, below the published v0.9.13-beta). Its tag message says Confluence Viewer. Signed betas can only
   come from this workflow on main (the `release` environment refuses beta tags).
+
+## Release v0.9.13 (2026-11-29)
+
+- The owner chose to publish a stable 0.9.13 after all (the website asked; Downloads still offered 0.9.11). Tag
+  `v0.9.13` on b56f89b0f, the fork's main with Aurora v0.9.13 merged (not the older 0.9.13 beta). Release run
+  46208440860 green: Windows, Linux and macOS packages, each `.sha256` signed with Confluence's key, now Latest.
+- A local `v0.9.13` tag fetched by accident from Aurora was deleted first; the clone fetches no upstream tags, keep it so.
