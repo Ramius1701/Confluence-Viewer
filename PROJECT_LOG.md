@@ -418,3 +418,14 @@ plan above is superseded; it stays on file.
   `v0.9.13` on b56f89b0f, the fork's main with Aurora v0.9.13 merged (not the older 0.9.13 beta). Release run
   46208440860 green: Windows, Linux and macOS packages, each `.sha256` signed with Confluence's key, now Latest.
 - A local `v0.9.13` tag fetched by accident from Aurora was deleted first; the clone fetches no upstream tags, keep it so.
+
+## Merge up to Aurora eed10a21 (2026-11-30)
+
+- Merged 43 upstream commits: NVIDIA DLSS (super resolution, ray reconstruction, frame generation, Reflex) as an
+  optional build feature that our releases do not enable, native detachable windows, voice across region borders
+  and teleports, UseCircuitCode again at teleports and EnableSimulator, ribbon particles, hitbox parity, the issue
+  lure guard workflow (hides malware links in issue comments; without a Discord webhook it skips the alert), and the
+  sources' copyright notices at the top of each ported file.
+- Conflicts: every locale (taken from Aurora, rebranded; `login-not-https` put back in en/fr/ja), scripts/package.ps1
+  (the fork's version kept, with Aurora's `-Dlss` switch added) and aurora-voice session_tests.rs (both new tests
+  kept: the fork's top-up test and Aurora's keep-alive one). RELEASE_KEYS still only Confluence's.
