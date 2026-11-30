@@ -429,3 +429,9 @@ plan above is superseded; it stays on file.
 - Conflicts: every locale (taken from Aurora, rebranded; `login-not-https` put back in en/fr/ja), scripts/package.ps1
   (the fork's version kept, with Aurora's `-Dlss` switch added) and aurora-voice session_tests.rs (both new tests
   kept: the fork's top-up test and Aurora's keep-alive one). RELEASE_KEYS still only Confluence's.
+
+## Release v0.9.14 (2026-11-30)
+
+- Aurora published v0.9.14 on eed10a21, already merged here. Tag `v0.9.14` on aca37a0e2 (the fork's main with that
+  merge; CI and macOS green). Release run 46335580548 green: Windows, Linux and macOS packages, each `.sha256` signed
+  with Confluence's key, now Latest. No new media or FFmpeg pack to copy.
