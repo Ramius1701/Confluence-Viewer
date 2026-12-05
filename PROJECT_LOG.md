@@ -435,3 +435,19 @@ plan above is superseded; it stays on file.
 - Aurora published v0.9.14 on eed10a21, already merged here. Tag `v0.9.14` on aca37a0e2 (the fork's main with that
   merge; CI and macOS green). Release run 46335580548 green: Windows, Linux and macOS packages, each `.sha256` signed
   with Confluence's key, now Latest. No new media or FFmpeg pack to copy.
+
+## Merge up to Aurora b76ae667 (2026-12-05)
+
+- Merged 109 upstream commits (Aurora's v0.9.15 betas): inventory items as toolbar buttons, saved interfaces shared
+  by the PC's accounts, separate window and bar scales, title bar button choice, custom cursors, hide usernames in
+  chat, own hover height while crouching, northern lights, large GPU savings on foliage and transparent faces, XML
+  reply size limits, no password on the command line, the updater no longer hidden by unsigned releases above a
+  signed one, and the voice tests no longer making Windows Firewall ask about their executable (the prompt seen
+  from the voice crate's test build on 2026-11-28).
+- Conflicts: every locale (taken from Aurora, rebranded; `login-not-https` put back in en/fr/ja), login.rs (Aurora's
+  size-limited `http_body::read` of the login reply kept; our cause chain still covers the connection, where the
+  https / plain-http errors happen) and aurora-updater tests (the fork's launcher test kept beside Aurora's new
+  signed-release tests). RELEASE_KEYS still only Confluence's.
+- Local repository: a corrupt object in a pack (a screenshot of Aurora's `captures` branch) broke `git fetch`'s
+  maintenance. Repaired on 2026-12-05: the blob restored from GitHub, the rest of the pack unpacked, the multi-pack
+  index rebuilt; `git fsck` clean. If it happens again, check the G: drive.
