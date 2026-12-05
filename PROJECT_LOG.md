@@ -451,3 +451,13 @@ plan above is superseded; it stays on file.
 - Local repository: a corrupt object in a pack (a screenshot of Aurora's `captures` branch) broke `git fetch`'s
   maintenance. Repaired on 2026-12-05: the blob restored from GitHub, the rest of the pack unpacked, the multi-pack
   index rebuilt; `git fsck` clean. If it happens again, check the G: drive.
+
+## Merge up to Aurora 4e231e3f (2026-12-06)
+
+- Merged 10 upstream commits: inventory rights for items with no owner (allowOperationBy), folder reads retried after
+  a 403 from the previous region, rubber band and drag fixes in inventory, Places inventory actions restored, static
+  eyes after stopping animations, click sounds on chat tabs and inventory rows, material map names through the asset
+  label rule, the world map centring on you after a teleport (with an option to keep its place), the bell's
+  right-click menu, and a CI rule for Aurora's own self-hosted runner.
+- No conflict. Locales taken from Aurora and rebranded; `login-not-https` put back in en/fr/ja. RELEASE_KEYS still
+  only Confluence's.
