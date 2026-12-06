@@ -461,3 +461,13 @@ plan above is superseded; it stays on file.
   right-click menu, and a CI rule for Aurora's own self-hosted runner.
 - No conflict. Locales taken from Aurora and rebranded; `login-not-https` put back in en/fr/ja. RELEASE_KEYS still
   only Confluence's.
+
+## Merge up to Aurora 9e697730 (2026-12-07)
+
+- Merged 30 upstream commits: login cards with a cover, an update splash and a release-notes reader, vehicle
+  instruments, optional preview before Import textures, windows that may slide partly off screen, script and notecard
+  editor fixes, parent loops refused in object updates, crash reports naming the CPU and memory, cheaper transparent
+  faces (FPS up to +38 %), many ray-traced shadow / reflection / indirect light fixes, dithered final image, DLSS
+  fixes, reverb only in enclosed rooms, a notice when the CPU draws in place of a graphics card, J2K hardening.
+- Conflicts: only the locales (taken from Aurora, rebranded; `login-not-https` put back in en/fr/ja). Rebranded the
+  new update splash's hard-coded name (ui/update.rs) to "Confluence Viewer". RELEASE_KEYS still only Confluence's.
