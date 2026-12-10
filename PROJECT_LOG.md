@@ -488,3 +488,17 @@ plan above is superseded; it stays on file.
 - Demo: `AURORA_DEMO_REGION_WEATHER=clear|sunny|rain|storm|snow|blizzard|cycle`. check.ps1 green (13,983 tests);
   validated by the owner in demo mode on 2026-12-10. Not testable yet: the server half (OpenSimWeather sends nothing
   yet) and the hiding of the module's prims and sounds, which needs the region's lists on Casperia.
+
+## Merge of Aurora's main up to 88fc8d9c (2026-12-11)
+
+- 99 commits (2026-12-06 to 2026-12-10), among them coloured rain and snow, weather presets and wind-blown debris
+  (#4732), a wind-driven sea for enhanced water (#4453), Firestorm's extra capabilities asked only off Second Life
+  (#5998), pnj2k texture decoding (#5925) and a bugfix freeze for Aurora's pull requests (#6155).
+- Conflicts: the locales (routine: upstream's taken, then rebrand-locales.py); NOTICE.md (our section kept, upstream's
+  new heading naming Alchemy); login.rs (our transport-cause functions and upstream's reply limits, both kept);
+  crash/summary.rs (upstream's wording, our name); weather/mod.rs (our follow switch and upstream's presets, both).
+- `login-not-https` moved to `locales/confluence/` (en, fr, ja): no longer re-added by hand after each merge.
+- Region weather: the new Tint and Debris cards stay the user's while the region sets the weather (it never sends
+  them); only precipitation, fog, wind, thunder and northern lights are greyed.
+- No new "Aurora" text shown to users besides the crash report line; RELEASE_KEYS unchanged. check.ps1 green
+  (14,586 tests).

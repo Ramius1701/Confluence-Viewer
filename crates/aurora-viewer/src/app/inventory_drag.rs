@@ -1633,6 +1633,7 @@ mod tests {
                 grid_status: Default::default(),
                 currency_base_uri: String::new(),
                 opensim: Default::default(),
+                features_known: false,
                 currency_symbol: String::new(),
                 export_supported: false,
                 group_chat_post_links: false,
