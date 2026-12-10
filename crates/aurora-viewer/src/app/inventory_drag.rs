@@ -1614,6 +1614,7 @@ mod tests {
             handle,
             crate::world::Region {
                 handle,
+                confluence_weather: Default::default(),
                 name: "Synthetic neighbor".into(),
                 info: None,
                 heightmap: crate::world::terrain::Heightmap::new(256, 256),

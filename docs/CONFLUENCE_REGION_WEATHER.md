@@ -1,7 +1,7 @@
 # Region weather (Confluence only): design
 
-Status: **draft, 2026-12-10.** Nothing is built yet. This is a fork-only feature: Aurora does not take it (see
-"Why it is fork-only"). The server half belongs to Confluence-OpenSim (`addon-modules/OpenSimWeather`); this
+Status: **viewer phase 1 built, 2026-12-10** (branch `feat/region-weather`), tested in demo mode only; the server
+half is not built yet. This is a fork-only feature: Aurora does not take it (see "Why it is fork-only"). The server half belongs to Confluence-OpenSim (`addon-modules/OpenSimWeather`); this
 document is the contract between the two.
 
 ## What it is for
@@ -183,10 +183,27 @@ asset id is in the list are not played. Both apply only while the region weather
 New interface text goes through `tr!` with English, French and Japanese, plus `en-GB` and `en-AU` where the
 spelling differs, as for any key.
 
-**Settings:** one new field, `WeatherSettings::follow_region` (default `true`), Confluence-only.
+**Settings:** one new field, `WeatherSettings::confluence_follow_region` (default `true`), Confluence-only.
 
-**Demo:** `AURORA_DEMO_REGION_WEATHER=<kind>` makes the demo region advertise the feature and send a fixed weather,
-with a fade when it changes, so the feature can be tested without a grid.
+**Translations:** the fork's own messages live in `crates/aurora-i18n/locales/confluence/<lang>.ftl` (English,
+French, Japanese), which the catalogue build appends to each language (`crates/aurora-i18n/build.rs`). Upstream
+merges replace the main catalogues with Aurora's and never touch that folder, so these keys survive every merge.
+
+**Demo:** `AURORA_DEMO_REGION_WEATHER=clear|sunny|rain|storm|snow|blizzard|cycle` (`demo_region_weather.rs`). The
+demo plays an OpenSim region that advertises the feature and sends that weather a moment after arrival; `cycle` goes
+through all six, one every 30 seconds, each fading in over 10 seconds as the region sends it. The numbers per weather
+are OpenSimWeather's built-in profiles. It is described here rather than in Aurora's `docs/TESTING.md`, to keep
+upstream merges free of conflicts. The suppress lists are not exercised by the demo (it has no module prims).
+
+**Where the code is:**
+
+- `crates/aurora-net/src/confluence_weather.rs`: the messages, parsed and clamped; the "OpenSimExtras" key.
+- `crates/aurora-net/src/session/confluence_weather_eq.rs`: the event-queue dispatch.
+- `crates/aurora-viewer/src/weather/confluence_region.rs`: the region's state, the fades, the mapping to Aurora
+  Weather, the hidden lists, and the window's view.
+- One-line hooks, each marked `Confluence:`, in `aurora-net` (`lib.rs`, `types.rs`, `session.rs`) and `aurora-viewer`
+  (`app.rs` `update_weather_now`, `world/mod.rs`, `world/blocking.rs`, `scene/mod.rs`, `scene/particles.rs`,
+  `ui/weather_window.rs`, `weather/mod.rs`, `demo.rs`).
 
 ### 5. Keeping the fork easy to merge
 

@@ -491,6 +491,10 @@ impl ParticleManager {
                 s.owner = *owner;
             }
             let blocked = (!s.cloud && filters.hides(s.object, s.owner))
+                // Confluence: the region weather module's rain and snow
+                // while its weather is drawn natively
+                || (!s.cloud
+                    && (world.weather_hidden.hides_object(&s.object) || world.weather_hidden.hides_object(&s.emitter)))
                 || previewed == Some(*id)
                 || world.particles_blocked(&s.owner)
                 || idx.is_some_and(|idx| !world.parcel_object_visible(idx) || !crate::snapshot::isolate::object_visible(world, idx))

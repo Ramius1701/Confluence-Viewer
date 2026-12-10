@@ -1028,6 +1028,9 @@ pub struct Scene {
     pub too_complex: std::collections::HashSet<usize>,
     parcel_visibility_version: u64,
     photo_isolation_version: u64,
+    /// Confluence: the version of the region weather's hidden objects
+    /// applied (weather/confluence_region.rs).
+    weather_hidden_version: u64,
     studio_visible: bool,
     studio_roots: Vec<Uuid>,
     pub studio_stage: avatar_studio::Stage,
@@ -1959,6 +1962,7 @@ impl Scene {
             too_complex: Default::default(),
             parcel_visibility_version: 0,
             photo_isolation_version: 0,
+            weather_hidden_version: 0,
             studio_visible: false,
             studio_roots: Vec::new(),
             studio_stage: Default::default(),
@@ -3186,7 +3190,12 @@ impl Scene {
         let left_out = |idx: usize, hud: bool| {
             // the AO preview's skeleton (world/ao_preview.rs): posed for the
             // preview's stage, drawn nowhere
-            if (!hud && types.hides_object(world, idx)) || (preview && world.on_ao_preview(idx)) {
+            if (!hud && types.hides_object(world, idx))
+                || (preview && world.on_ao_preview(idx))
+                // Confluence: the region weather module's own prims while
+                // its weather is drawn natively
+                || (!hud && crate::weather::confluence_region::hides_index(world, idx))
+            {
                 return (true, false);
             }
             match isolate::object_view(world, idx) {
@@ -3204,7 +3213,9 @@ impl Scene {
             || self.hidden_types_applied != types
             || self.studio_visible != world.avatar_studio
             || self.studio_roots != studio_roots
+            || self.weather_hidden_version != world.weather_hidden.version
         {
+            self.weather_hidden_version = world.weather_hidden.version;
             self.photo_isolation_version = iso.version;
             self.hidden_types_applied = types;
             self.studio_visible = world.avatar_studio;

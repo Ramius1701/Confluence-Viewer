@@ -24,6 +24,8 @@ mod chat_reply;
 pub mod chat_service;
 pub mod circuit;
 mod circuit_socket;
+// Confluence: the region weather of OpenSimWeather (docs/CONFLUENCE_REGION_WEATHER.md)
+pub mod confluence_weather;
 mod curl_url;
 pub mod currency;
 pub mod estate;

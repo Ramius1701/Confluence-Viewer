@@ -472,6 +472,10 @@ pub struct OpenSimExtras {
     /// region (None: the usual 0.01 and 64 m).
     pub min_prim_scale: Option<f32>,
     pub max_prim_scale: Option<f32>,
+    /// Confluence: "confluence-weather", the version of the region weather
+    /// messages the region sends (confluence_weather.rs); `None` when it
+    /// sends none.
+    pub confluence_weather: Option<u32>,
 }
 
 /// The largest chat range or prim size a region may give: the Legacy
@@ -516,12 +520,24 @@ impl OpenSimExtras {
             shout_range: figure("shout-range"),
             min_prim_scale: figure("MinPrimScale"),
             max_prim_scale: figure("MaxPrimScale"),
+            confluence_weather: crate::confluence_weather::advertised(extras),
         }
     }
 }
 
 #[derive(Debug, Clone)]
 pub enum NetEvent {
+    /// Confluence: the region's weather (confluence_weather.rs), from the
+    /// region at `handle`.
+    RegionWeather {
+        handle: RegionHandle,
+        weather: Box<crate::confluence_weather::RegionWeather>,
+    },
+    /// Confluence: the region weather module's objects added or removed.
+    RegionWeatherObjects {
+        handle: RegionHandle,
+        objects: crate::confluence_weather::WeatherObjects,
+    },
     /// GrantGodlikePowers: the god level the region gives us (0: none,
     /// 200 and more: an administrator of the grid or of the region).
     GodLevel(u8),

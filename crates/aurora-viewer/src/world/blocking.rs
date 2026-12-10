@@ -401,6 +401,11 @@ impl World {
     /// is_sound_blacklisted (indra/newview/llviewermessage.cpp): flags distinguish
     /// gestures, attachments (including linked children), and rezzed objects.
     pub fn sound_blacklisted(&self, asset: Uuid, object: Uuid, owner: Uuid) -> bool {
+        // Confluence: the region weather module's thunder and its prims'
+        // sounds while its weather is drawn natively
+        if self.weather_hidden.hides_sound(&asset) || self.weather_hidden.hides_object(&object) {
+            return true;
+        }
         if self.derender.is_empty() {
             return false;
         }
