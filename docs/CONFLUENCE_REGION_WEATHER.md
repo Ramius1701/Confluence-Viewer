@@ -126,10 +126,10 @@ ConfluenceWeatherObjects { "version": 1, "add": [ "<uuid>", ... ], "remove": [ "
 
 This hides only the module's own objects, never a resident's rain or a store's snow globe.
 
-### 3. Lightning, shared (phase 2)
+### 3. Lightning, shared (phase 3)
 
 In phase 1 the viewer makes its own strikes from `thunder` and `thunder_frequency`, as Aurora Weather does now: the
-same storm for everyone, but not the same bolt at the same instant. In phase 2 the region sends each strike it
+same storm for everyone, but not the same bolt at the same instant. In phase 3 the region sends each strike it
 makes:
 
 ```text
@@ -195,29 +195,79 @@ edits to Aurora's own files are a few lines each: the hook in `update_weather_no
 the `NetEvent` variants, the window's switch, the settings field. Each carries a `// Confluence:` comment so a merge
 conflict there is easy to spot and keep.
 
+## The server's base: OpenSimWeather, reshaped
+
+OpenSimWeather is not an OpenSim upstream module: it replaced the "OpenSim Enhanced Weather" add-on, was rebuilt
+from a mixed, machine-written copy (its AUDIT.md lists what was wrong with it), and has been reworked in
+Confluence-OpenSim since (0.3.3 to 0.7.1). Its roadmap already says its weather model was "not good enough", and that
+rethink was tabled on 2026-10-19. The question is whether to build on it or write a new module.
+
+**Recommendation: keep it as the base, but split it and replace its model.**
+
+What it has that a new module would have to redo, and that this design needs:
+
+- each region owner's controls in the web portal (on or off, changes by itself, how long each weather lasts), read
+  live with no restart (`WebInterfaceServiceConnector.Weather.cs`, `RegionWeatherSettings.cs`);
+- the per-avatar weather sky built from the region's own day cycle, fading in and out, never stored on the region.
+  Every viewer gets it, and in Confluence it also thickens and darkens the volumetric clouds;
+- safe start, stop and clean-up of its temporary objects, serialized state changes, and region-owner config with safe
+  defaults;
+- the paths for other viewers (particles, flashes, thunder) and the `WEATHER|<Kind>` broadcast for scripts.
+
+What is weak, and what changes:
+
+1. **One class of about 3,000 lines** (`WeatherModule.cs`) mixes the model, the timers, the outputs and the config.
+   Split it: a **weather model** (state, transitions, timing), and **outputs** that read the model (the sky, the
+   particles and flashes, thunder, the broadcast, and the new `ConfluenceWeather` message). The message must not be a
+   sixth set of hooks tangled into the old code.
+2. **Six fixed kinds** (Clear, Sunny, Rain, Storm, Snow, Blizzard) with a jump between them, each with set numbers. A
+   natively drawn weather wants **continuous values**: cloud cover, precipitation intensity, wind, temperature (rain
+   or snow), all moving smoothly. The new model works in those values. A kind becomes a **name for a range** (Storm:
+   heavy rain with thunder), used for the broadcast, the portal and other viewers' particles, so nothing outside the
+   module changes. This is the roadmap's stage 3, "a weather model".
+3. **Each region has its own weather**, picked on its own timer, so crossing into a neighbour can go from sun to
+   blizzard. The new model makes the weather a **function of position and time**: a slow pattern of pressure and
+   fronts drifting across the grid map, sampled at the region's map coordinates. Neighbouring regions then agree at
+   their shared edge without talking to each other, the weather moves across the map like real fronts, and a region
+   restart picks up where the pattern is. The region owner's choices stay: weather off, a fixed weather, or "follow
+   the grid's weather", with how changeable it is.
+4. **The prim particles and flashes** stay as the path for other viewers, so their quality matters less once
+   Confluence draws the weather itself. They are not rewritten as part of this.
+
+**Not recommended:**
+
+- *A new, separate module beside OpenSimWeather*: two modules would have to agree on the weather, and the portal
+  controls, sky and clean-up would be duplicated.
+- *A grid-wide weather service in Robust*: one weather for the whole grid is what point 3 gives without a new
+  service, a new port or a dependency of every region on Robust. It can come later if the deterministic pattern is
+  not enough (for example to let the grid owner steer a storm).
+
 ## The server's part (Confluence-OpenSim)
 
 For OpenSimWeather, roughly in this order:
 
+0. Split the model from the outputs and move the model to continuous values with a grid-wide pattern (the section
+   above). The message can ship on the six kinds first, mapped to values, and gain the new model after.
 1. Add `"confluence-weather": 1` to `OpenSimExtras` when weather is enabled in the region.
 2. Build the message from the module's current state (kind, the profile's numbers on the viewer's scales, wind,
    thunder, aurora, the fade it already does for the sky, time to the next change).
 3. Send it to Confluence viewers on arrival, on change and every 5 minutes; send `"active": false` when weather is
    turned off.
 4. Track its emitter, flash and thunder ids and send `ConfluenceWeatherObjects` when they change.
-5. Phase 2: send `ConfluenceWeatherStrike` for each lightning strike.
+5. Phase 3: send `ConfluenceWeatherStrike` for each lightning strike.
 
 No change for other viewers: the particles, the sky override, the sounds and the `WEATHER|<Kind>` broadcast stay as
 they are.
 
 ## Phases
 
-1. **Phase 1:** the advertisement, the weather message, the suppress lists, the viewer's hook, window switch and
-   demo scenario. The viewer draws its own strikes.
-2. **Phase 2:** shared lightning strikes.
-3. **Later, open:** fog from the region (OpenSimWeather has none yet); a region climate (temperature, seasons) as in
-   the OpenSim roadmap's "weather model"; clouds that grow and fade with the weather beyond what the EEP sky gives
-   (a general change that could go to Aurora).
+1. **Phase 1:** the advertisement, the weather message (on the six kinds, mapped to values), the suppress lists, the
+   viewer's hook, window switch and demo scenario. The viewer draws its own strikes.
+2. **Phase 2:** OpenSimWeather split into model and outputs, the continuous model, and the grid-wide pattern of
+   fronts. The message format does not change: its values just move smoothly.
+3. **Phase 3:** shared lightning strikes.
+4. **Later, open:** fog from the region (OpenSimWeather has none yet); seasons; clouds that grow and fade with the
+   weather beyond what the EEP sky gives (a general change that could go to Aurora).
 
 ## Open questions for the owner
 
