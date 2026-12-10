@@ -197,10 +197,13 @@ conflict there is easy to spot and keep.
 
 ## The server's base: OpenSimWeather, reshaped
 
-OpenSimWeather is not an OpenSim upstream module: it replaced the "OpenSim Enhanced Weather" add-on, was rebuilt
-from a mixed, machine-written copy (its AUDIT.md lists what was wrong with it), and has been reworked in
-Confluence-OpenSim since (0.3.3 to 0.7.1). Its roadmap already says its weather model was "not good enough", and that
-rethink was tabled on 2026-10-19. The question is whether to build on it or write a new module.
+OpenSimWeather predates Aurora Viewer: it came into Confluence-OpenSim on 2026-08-01 with the add-ons imported from
+OpenSim-Continuum (it had replaced the "OpenSim Enhanced Weather" add-on there), and Aurora's first commit is from
+2026-10-08. It was designed for viewers that cannot draw weather themselves, so everything had to reach them as
+particle prims, flash prims, sounds and an EEP sky, and a few fixed kinds of weather fit that well. It has been
+reworked in Confluence-OpenSim since (0.3.3 to 0.7.1). Its roadmap already planned a better weather model (tabled
+on 2026-10-19). The question is whether to build on it or write a new module, now that one viewer can draw the
+weather natively.
 
 **Recommendation: keep it as the base, but split it and replace its model.**
 
@@ -214,7 +217,7 @@ What it has that a new module would have to redo, and that this design needs:
   defaults;
 - the paths for other viewers (particles, flashes, thunder) and the `WEATHER|<Kind>` broadcast for scripts.
 
-What is weak, and what changes:
+What native drawing needs that it was not built for, and what changes:
 
 1. **One class of about 3,000 lines** (`WeatherModule.cs`) mixes the model, the timers, the outputs and the config.
    Split it: a **weather model** (state, transitions, timing), and **outputs** that read the model (the sky, the
