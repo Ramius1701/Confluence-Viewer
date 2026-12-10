@@ -82,6 +82,12 @@ pub fn body(ui: &mut egui::Ui, p: &Palette, w: &mut WeatherSettings) -> WeatherA
     ui.spacing_mut().item_spacing = Vec2::new(6.0, 6.0);
     summary(ui, p, w);
     ui.add_space(4.0);
+    // Confluence: "Follow the region's weather", where the region shares it
+    let region = crate::weather::confluence_region::WindowView::read(ui.ctx());
+    if region.offered {
+        region_row(ui, p, w, &region);
+        ui.add_space(4.0);
+    }
     let one_row = foot_in_one_row(ui, w);
     let (mut list, footer) = widgets::above_footer(ui);
     egui::ScrollArea::vertical()
@@ -90,7 +96,8 @@ pub fn body(ui: &mut egui::Ui, p: &Palette, w: &mut WeatherSettings) -> WeatherA
         .show(&mut list, |ui| {
             ui.spacing_mut().item_spacing = Vec2::new(6.0, 6.0);
             // the main switch off, every card is greyed, its settings kept
-            ui.add_enabled_ui(w.enabled, |ui| cards(ui, p, w));
+            // (Confluence: the region's weather keeps the cost cards live)
+            ui.add_enabled_ui(w.enabled || region.set_by_region, |ui| cards(ui, p, w));
         });
     footer.show(ui, |ui| foot(ui, p, w, &mut actions, one_row));
     if *w != before {
@@ -172,6 +179,16 @@ fn cards(ui: &mut egui::Ui, p: &Palette, w: &mut WeatherSettings) {
 }
 
 fn show_card(ui: &mut egui::Ui, p: &Palette, w: &mut WeatherSettings, card: Card) {
+    // Confluence: what the region sets is greyed while it sets it; what
+    // falling leaves on the ground (its cost and look) stays the user's
+    if card != Card::Ground && crate::weather::confluence_region::WindowView::read(ui.ctx()).set_by_region {
+        ui.add_enabled_ui(false, |ui| show_own_card(ui, p, w, card));
+        return;
+    }
+    show_own_card(ui, p, w, card);
+}
+
+fn show_own_card(ui: &mut egui::Ui, p: &Palette, w: &mut WeatherSettings, card: Card) {
     match card {
         Card::Precipitation => precipitation_card(ui, p, w),
         // what falls leaves it: greyed with the "Falling" card
@@ -295,7 +312,10 @@ fn summary(ui: &mut egui::Ui, p: &Palette, w: &mut WeatherSettings) {
         let (side, title_size) = if compact { (SKY_TILE_COMPACT, 16.0) } else { (SKY_TILE, 20.0) };
         ui.horizontal_top(|ui| {
             // what is drawn, not what the greyed cards still hold
-            let drawn = w.in_effect();
+            // (Confluence: the region's weather while it sets it)
+            let drawn = crate::weather::confluence_region::WindowView::read(ui.ctx())
+                .drawn
+                .unwrap_or_else(|| w.in_effect());
             let now = sky_now(p, &drawn);
             let (tile, _) = ui.allocate_exact_size(Vec2::splat(side), Sense::hover());
             ui.painter().rect_filled(tile, ui.visuals().window_corner_radius, p.bar);
@@ -322,6 +342,32 @@ fn summary(ui: &mut egui::Ui, p: &Palette, w: &mut WeatherSettings) {
                 widgets::switch(ui, p, &mut w.enabled).on_hover_text(aurora_i18n::tr!("ui-weather-enabled-tip"));
             });
         });
+    });
+}
+
+/// Confluence: the row of a region that shares its weather (OpenSim only,
+/// weather/confluence_region.rs): the switch to follow it, and what it means
+/// now.
+fn region_row(ui: &mut egui::Ui, p: &Palette, w: &mut WeatherSettings, region: &crate::weather::confluence_region::WindowView) {
+    widgets::surface(ui, p, |ui| {
+        ui.set_min_width(ui.available_width());
+        widgets::switch_labeled(
+            ui,
+            p,
+            &mut w.confluence_follow_region,
+            RichText::new(aurora_i18n::tr!("ui-weather-follow-region"))
+                .size(LABEL_SIZE)
+                .color(p.ink),
+        )
+        .on_hover_text(aurora_i18n::tr!("ui-weather-follow-region-tip"));
+        let note = if !w.confluence_follow_region {
+            aurora_i18n::tr!("ui-weather-region-not-followed")
+        } else if region.set_by_region {
+            aurora_i18n::tr!("ui-weather-set-by-region")
+        } else {
+            aurora_i18n::tr!("ui-weather-region-sets-none")
+        };
+        ui.add(egui::Label::new(RichText::new(note).size(VALUE_SIZE).color(p.muted)).wrap());
     });
 }
 

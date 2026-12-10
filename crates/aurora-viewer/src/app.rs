@@ -1062,6 +1062,9 @@ pub struct App {
     /// The weather in effect this frame: the settings (`update_weather_now`;
     /// the demo's snow spin may change it after).
     weather_now: crate::weather::WeatherSettings,
+    /// Confluence: the region's weather as it is faded to and drawn
+    /// (weather/confluence_region.rs).
+    confluence_weather: crate::weather::confluence_region::Follower,
     /// The weather's thunder and lightning.
     thunder: crate::scene::thunder::Thunder,
     /// AURORA_THUNDER_AT's strike is done.
@@ -2558,6 +2561,7 @@ impl App {
             weather_wind: Default::default(),
             fog_drift: Default::default(),
             weather_now: Default::default(),
+            confluence_weather: Default::default(),
             thunder: Default::default(),
             thunder_demo_done: false,
             stuck_watch: None,
@@ -7605,8 +7609,42 @@ impl App {
     /// experience policy; AGENTS.md, "No data of our own in shared places").
     fn update_weather_now(&mut self) {
         // what the window's switches turn off is not drawn
-        let chosen = self.settings.weather.in_effect();
+        let own = self.settings.weather.in_effect();
+        // Confluence: the region's weather in its place while followed
+        let chosen = self.confluence_region_weather(own);
         rlva::rlva_hold_weather(&mut self.weather_now, chosen, self.world.rlva.has("setenv"));
+    }
+
+    /// Confluence: the weather an OpenSim region shares, faded to, in the
+    /// place of the user's `own` while they follow it; and the module's
+    /// prims and sounds hidden meanwhile (weather/confluence_region.rs).
+    /// Never on Second Life.
+    fn confluence_region_weather(&mut self, own: crate::weather::WeatherSettings) -> crate::weather::WeatherSettings {
+        use crate::weather::confluence_region::{WindowView, drawn, followed};
+        let advertised = self.world.main().is_some_and(|r| r.opensim.confluence_weather.is_some());
+        let follow = self.settings.weather.confluence_follow_region;
+        // (AURORA_DEMO_REGION_WEATHER: the demo plays an OpenSim region)
+        let second_life = self.second_life() && !(self.demo && crate::demo::region_weather::active());
+        let offered = followed(second_life, advertised, true) && self.in_world();
+        let region = (offered && follow)
+            .then(|| self.world.main().map(|r| (r.handle, &r.confluence_weather)))
+            .flatten();
+        let state = self.confluence_weather.step(region, std::time::Instant::now());
+        let drawing = state.is_some() && region.is_some();
+        // (taken out while the region's state is borrowed from the world)
+        let mut hidden = std::mem::take(&mut self.world.weather_hidden);
+        hidden.set(self.world.main().filter(|_| drawing).map(|r| &r.confluence_weather));
+        self.world.weather_hidden = hidden;
+        let region_drawn = state.map(|s| drawn(&self.settings.weather, &s));
+        WindowView::publish(
+            &self.egui_ctx,
+            WindowView {
+                offered,
+                set_by_region: region_drawn.is_some(),
+                drawn: region_drawn.clone(),
+            },
+        );
+        region_drawn.unwrap_or(own)
     }
 
     /// Where the footprints' map is centred: my avatar (zooming the camera
@@ -12244,6 +12282,10 @@ impl App {
             }
             // AURORA_DEMO_CHAT_RANGE: near and far speakers around us
             if let Some(e) = crate::demo::chat_range::tick(self.world.agent.position).and_then(|ev| self.world.apply(ev)) {
+                self.on_app_event(e);
+            }
+            // Confluence: AURORA_DEMO_REGION_WEATHER, the region's weather
+            if let Some(e) = crate::demo::region_weather::tick().and_then(|ev| self.world.apply(ev)) {
                 self.on_app_event(e);
             }
             // AURORA_DEMO_COMPACT_WRAP: long lines from long names and tags

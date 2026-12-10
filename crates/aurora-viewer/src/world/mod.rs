@@ -286,6 +286,8 @@ use uuid::Uuid;
 
 pub struct Region {
     pub handle: RegionHandle,
+    /// Confluence: the region's weather (weather/confluence_region.rs).
+    pub confluence_weather: crate::weather::confluence_region::RegionState,
     pub name: String,
     pub info: Option<Arc<RegionInfo>>,
     pub heightmap: Heightmap,
@@ -936,6 +938,9 @@ pub struct World {
     rlva_location_hidden: bool,
     /// Derendered objects and residents, and the asset blacklist.
     pub derender: derender::Derender,
+    /// Confluence: the region weather module's objects and sounds hidden
+    /// while its weather is drawn natively (weather/confluence_region.rs).
+    pub weather_hidden: crate::weather::confluence_region::Hidden,
     /// "Show Friends Only" beside it (`friends_only.rs`).
     pub friends_only: friends_only::State,
     /// Our groups and the group / conference chat sessions.
@@ -1407,6 +1412,7 @@ impl World {
             rlva_hover_privacy: Default::default(),
             rlva_location_hidden: false,
             derender: derender::Derender::default(),
+            weather_hidden: Default::default(),
             friends_only: Default::default(),
             groups: groups::GroupChats::default(),
             calls: calls::Calls::default(),
@@ -3057,6 +3063,7 @@ impl World {
         };
         self.regions.entry(h).or_insert_with(|| Region {
             handle: h,
+            confluence_weather: Default::default(),
             name: String::new(),
             info: None,
             heightmap: Heightmap::new(size.0.max(256), size.1.max(256)),
@@ -3786,6 +3793,17 @@ impl World {
             }
             NetEvent::OpenRegionSettings { handle, settings } => {
                 self.ensure_region(handle, (256, 256)).open_settings = Some(*settings);
+                None
+            }
+            // Confluence: the region's weather (weather/confluence_region.rs)
+            NetEvent::RegionWeather { handle, weather } => {
+                self.ensure_region(handle, (256, 256))
+                    .confluence_weather
+                    .receive(*weather, Instant::now());
+                None
+            }
+            NetEvent::RegionWeatherObjects { handle, objects } => {
+                self.ensure_region(handle, (256, 256)).confluence_weather.change_objects(&objects);
                 None
             }
             NetEvent::SimulatorFeatures {

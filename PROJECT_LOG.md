@@ -471,3 +471,20 @@ plan above is superseded; it stays on file.
   fixes, reverb only in enclosed rooms, a notice when the CPU draws in place of a graphics card, J2K hardening.
 - Conflicts: only the locales (taken from Aurora, rebranded; `login-not-https` put back in en/fr/ja). Rebranded the
   new update splash's hard-coded name (ui/update.rs) to "Confluence Viewer". RELEASE_KEYS still only Confluence's.
+
+## Region weather, viewer phase 1 (2026-12-10)
+
+- Owner's decision (2026-12-10): Confluence carries shared region weather on OpenSim, which Aurora removed for Second
+  Life's shared-experience policy (#4280). Design and contract: docs/CONFLUENCE_REGION_WEATHER.md.
+- Built on `feat/region-weather`: the "confluence-weather" OpenSimExtras key and the `ConfluenceWeather` /
+  `ConfluenceWeatherObjects` event-queue messages (aurora-net `confluence_weather.rs`, clamped and capped); the region's
+  weather, its fades and an 8 s local fade on arrival or crossing, mapped onto Aurora Weather with the user's cost and
+  look choices kept (`weather/confluence_region.rs`, hook in `App::update_weather_now`, RLVa still wins); the module's
+  listed prims, their particles and its thunder sounds hidden while followed; "Follow the region's weather" in the
+  Aurora Weather window (on by default), what the region sets greyed. Never on Second Life.
+- Fork-only translations now live in `crates/aurora-i18n/locales/confluence/<lang>.ftl`, appended at build time by
+  `crates/aurora-i18n/build.rs`, so upstream merges no longer drop them (the new weather keys; `login-not-https` could
+  move there too).
+- Demo: `AURORA_DEMO_REGION_WEATHER=clear|sunny|rain|storm|snow|blizzard|cycle`. check.ps1 green (13,983 tests);
+  validated by the owner in demo mode on 2026-12-10. Not testable yet: the server half (OpenSimWeather sends nothing
+  yet) and the hiding of the module's prims and sounds, which needs the region's lists on Casperia.

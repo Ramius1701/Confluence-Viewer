@@ -78,6 +78,8 @@ mod build_cmds;
 mod currency;
 mod estate;
 mod experience_events;
+// Confluence: the region weather messages
+mod confluence_weather_eq;
 mod gestures;
 mod god;
 mod inventory_copies;
@@ -4547,7 +4549,7 @@ impl Session<'_> {
             transition::step_once("first event", || format!("first event queue event of the region ({})", e.message));
         }
         let b = &e.body;
-        if self.on_inventory_eq(&e) || self.on_experience_eq(&e) {
+        if self.on_inventory_eq(&e) || self.on_experience_eq(&e) || self.on_confluence_weather_eq(&e) {
             return;
         }
         if self.on_social_eq(&e.message, b)

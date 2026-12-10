@@ -327,6 +327,9 @@ pub mod region;
 /// (AURORA_DEMO_REGION_MESSAGE).
 #[path = "demo_region_message.rs"]
 pub mod region_message;
+/// Confluence: a region sharing its weather (AURORA_DEMO_REGION_WEATHER).
+#[path = "demo_region_weather.rs"]
+pub mod region_weather;
 /// The rez effect of objects and avatars appearing (AURORA_DEMO_REZ_EFFECT).
 #[path = "demo_rez.rs"]
 pub mod rez;
@@ -5260,6 +5263,8 @@ pub fn events() -> Vec<NetEvent> {
         })),
     ];
     ev.extend(group::simulator_features());
+    // Confluence: AURORA_DEMO_REGION_WEATHER, the region shares its weather
+    ev.extend(region_weather::simulator_features());
     ev.extend(region::open_settings_event(HANDLE));
     // parcel overlay (mini-map property lines): four parcels split at
     // x = y = 128 m and a for-sale lot in the south-east corner

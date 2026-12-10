@@ -5,6 +5,8 @@ use glam::Vec2;
 use serde::{Deserialize, Serialize};
 use std::time::Instant;
 
+// Confluence: the region's weather on OpenSim (docs/CONFLUENCE_REGION_WEATHER.md)
+pub mod confluence_region;
 pub mod fog;
 pub use fog::{FogDrift, FogTier};
 
@@ -172,6 +174,9 @@ pub struct WeatherSettings {
     /// The glow around the lights and the sun (0 even, 0.9 tight).
     pub fog_anisotropy: f32,
     pub quality: WeatherQuality,
+    /// Confluence: "Follow the region's weather", where an OpenSim region
+    /// shares its weather (confluence_region.rs). On by default.
+    pub confluence_follow_region: bool,
     /// The menu was used this session: `AURORA_RAIN` no longer applies.
     #[serde(skip)]
     pub touched: bool,
@@ -225,6 +230,7 @@ impl Default for WeatherSettings {
             fog_tier: FogTier::VolumetricLights,
             fog_anisotropy: fog::FOG_ANISOTROPY_DEFAULT,
             quality: WeatherQuality::High,
+            confluence_follow_region: true,
             touched: false,
             former_region_weather: None,
         }

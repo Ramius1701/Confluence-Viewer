@@ -11,10 +11,25 @@ fn main() {
         .collect();
     paths.sort();
     let mut source = String::from("pub const SOURCES: &[(&str, &str)] = &[\n");
+    // Confluence: the fork's own messages, in `locales/confluence/<lang>.ftl`,
+    // are appended to the language's catalogue. Upstream merges replace the
+    // catalogues with Aurora's; this folder is never touched by them.
+    let fork = locales.join("confluence");
+    println!("cargo:rerun-if-changed={}", fork.display());
     for path in paths {
         println!("cargo:rerun-if-changed={}", path.display());
         let language = path.file_stem().and_then(|name| name.to_str()).expect("UTF-8 locale name");
-        source.push_str(&format!("({language:?}, include_str!({:?})),\n", path.to_string_lossy()));
+        let extra = fork.join(path.file_name().expect("a locale file name"));
+        if extra.is_file() {
+            println!("cargo:rerun-if-changed={}", extra.display());
+            source.push_str(&format!(
+                "({language:?}, concat!(include_str!({:?}), \"\\n\", include_str!({:?}))),\n",
+                path.to_string_lossy(),
+                extra.to_string_lossy()
+            ));
+        } else {
+            source.push_str(&format!("({language:?}, include_str!({:?})),\n", path.to_string_lossy()));
+        }
     }
     source.push_str("];\n");
     let output = std::env::var_os("OUT_DIR").expect("Cargo supplies OUT_DIR");
