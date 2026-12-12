@@ -457,7 +457,19 @@ impl Renderer {
     /// The device is opened with ray queries where the graphics card has
     /// them, whatever the settings ask (`GpuInfo::ray_tracing`): ray
     /// tracing turned on later needs no other device.
-    pub fn new<W>(window: Arc<W>, width: u32, height: u32, vsync: bool, gpu: &str, xr: bool) -> Result<Renderer, RenderError>
+    ///
+    /// `start`: the settings of the first frames, asked once the card is
+    /// known. The scene's pipelines are compiled for them, once;
+    /// `apply_settings` applies the rest of them, or others.
+    pub fn new<W>(
+        window: Arc<W>,
+        width: u32,
+        height: u32,
+        vsync: bool,
+        gpu: &str,
+        xr: bool,
+        start: impl FnOnce(&GpuInfo) -> RenderSettings,
+    ) -> Result<Renderer, RenderError>
     where
         W: wgpu::rwh::HasWindowHandle + wgpu::rwh::HasDisplayHandle + Send + Sync + 'static,
     {
@@ -468,6 +480,12 @@ impl Renderer {
             desc.flags = gpu_instance_flags(std::env::var_os("AURORA_GPU_VALIDATION").is_some());
             desc
         };
+        // the card opened through the VR runtime, watched by the viewer
+        // (`start_progress::VrStep`): over once the device is open and the
+        // runtime's eye size read, or as soon as the start goes on without
+        // the runtime
+        #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+        let mut vr_step = xr.then(crate::start_progress::VrStep::begin);
         #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
         #[allow(unused_mut)] // reassigned only by the Windows AMD-layer fallback below
         let mut xr_graphics = {
@@ -483,6 +501,7 @@ impl Renderer {
                         if demo_xr {
                             return Err(RenderError::Device(e.to_string()));
                         }
+                        vr_step = None;
                         None
                     }
                 }
@@ -553,6 +572,7 @@ impl Renderer {
                 // and cannot later open an adapter from a different one.
                 drop(instance);
                 xr_graphics = None;
+                vr_step = None;
                 instance = wgpu::Instance::new(desc());
                 // a device from the plain instance has no DLSS extensions
                 crate::dlss::forget_instance();
@@ -696,6 +716,15 @@ impl Renderer {
             max_textures,
             ray_tracing,
         } = o;
+        // the runtime's own eye size, its last call of the VR step; the
+        // renderer's setup after it is not the runtime's
+        #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+        let xr_resolution = xr_graphics.as_ref().and_then(|g| {
+            let (runtime, system) = g.binding();
+            crate::xr_frame::default_resolution(&runtime, system, device.limits().max_texture_dimension_2d)
+        });
+        #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+        drop(vr_step);
         let adapters: Vec<String> = candidates.into_iter().filter(|c| c.surface).map(|c| c.name).collect();
         // The same error every frame (a write into a buffer that could not
         // be made) wrote millions of lines a minute: once, then a count.
@@ -723,8 +752,7 @@ impl Renderer {
         // GPU: said in the log, where the crash report finds it, and nothing
         // waits on the device any more (device_lost.rs). `Destroyed` is the
         // device's own end at shutdown.
-        let lost = DeviceLost::default();
-        crate::device_lost::forget_details();
+        let lost = DeviceLost::for_new_renderer();
         // AURORA_GPU_START_FAIL=lost: as if the driver lost the device now
         if std::env::var("AURORA_GPU_START_FAIL").is_ok_and(|mode| mode == "lost") {
             log::error!("GPU device lost (Unknown): AURORA_GPU_START_FAIL");
@@ -734,9 +762,13 @@ impl Renderer {
         device.set_device_lost_callback(move |reason, message| match reason {
             wgpu::DeviceLostReason::Destroyed => log::info!("GPU device released: {message}"),
             _ => {
-                crate::device_lost::note_reason(reason, &message);
+                on_lost.note_reason(reason, &message);
                 on_lost.set_by("callback");
-                crate::pipeline_cache::device_lost();
+                // a replaced renderer's device lost late leaves the running
+                // renderer's cache in use
+                if on_lost.is_current() {
+                    crate::pipeline_cache::device_lost();
+                }
                 log::error!("GPU device lost ({reason:?}): {message}");
                 // hang or fault, for the crash report (device_lost.rs)
                 log::error!("GPU work at the loss: {}", on_lost.work_at_loss());
@@ -824,12 +856,8 @@ impl Renderer {
         #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
         let vr = Arc::new(crate::vr_control::Control::new(false));
         #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
-        if let Some((runtime, system)) = xr_graphics.as_ref().map(|g| g.binding()) {
-            vr.set_default_resolution(crate::xr_frame::default_resolution(
-                &runtime,
-                system,
-                device.limits().max_texture_dimension_2d,
-            ));
+        if xr_graphics.is_some() {
+            vr.set_default_resolution(xr_resolution);
         }
         // the compiled pipelines of the earlier starts (pipeline_cache.rs),
         // before the first one is made
@@ -864,6 +892,7 @@ impl Renderer {
             tex_layout: textures.layout.clone(),
             tex_layout_entries: textures.layout_entries.clone(),
             instance_flags: desc().flags,
+            start: start(&info),
             scene: scene_gpu(
                 &records,
                 &cull,

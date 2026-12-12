@@ -502,3 +502,15 @@ plan above is superseded; it stays on file.
   them); only precipitation, fog, wind, thunder and northern lights are greyed.
 - No new "Aurora" text shown to users besides the crash report line; RELEASE_KEYS unchanged. check.ps1 green
   (14,586 tests).
+
+## Merge of Aurora's main up to c11436d4 (2026-12-13)
+
+- 71 commits (2026-12-10 to 2026-12-12), mostly fixes of Aurora's bugfix freeze: a login with no answer ends after
+  90 seconds like Firestorm (#5708), embedded files stored once (#6237), the Mac startup splash (#6143), faster
+  enhanced water, large-inventory speed-ups.
+- Conflicts: the locales (routine); `aurora-i18n/build.rs` (upstream's `static SOURCES`, our `locales/confluence/`
+  overlay kept); login.rs (upstream's timed request kept, our `transport_error` now inside it, so the fork's
+  connection causes and `NotHttps` survive the 90 s limit); app.rs (upstream's single `logo_png()`, our logo file);
+  splash (drawing moved to `splash/card.rs`, renamed there); world/mod.rs (our weather hiding and upstream's
+  footprints, both).
+- No other new "Aurora" text shown to users; RELEASE_KEYS unchanged. check.ps1 green (14,851 tests).

@@ -10,7 +10,10 @@ fn main() {
         .filter(|path| path.extension().is_some_and(|extension| extension == "ftl"))
         .collect();
     paths.sort();
-    let mut source = String::from("pub const SOURCES: &[(&str, &str)] = &[\n");
+    // A static, not a const: a const is materialized in every codegen unit
+    // that reads it, which put each catalogue in the binary 2 times in dev
+    // and 4 times in release (about 47 MiB) before this.
+    let mut source = String::from("pub static SOURCES: &[(&str, &str)] = &[\n");
     // Confluence: the fork's own messages, in `locales/confluence/<lang>.ftl`,
     // are appended to the language's catalogue. Upstream merges replace the
     // catalogues with Aurora's; this folder is never touched by them.
