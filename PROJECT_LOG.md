@@ -514,3 +514,18 @@ plan above is superseded; it stays on file.
   splash (drawing moved to `splash/card.rs`, renamed there); world/mod.rs (our weather hiding and upstream's
   footprints, both).
 - No other new "Aurora" text shown to users; RELEASE_KEYS unchanged. check.ps1 green (14,851 tests).
+
+## Merge of Aurora's main up to 013ce09d (2026-12-19)
+
+- 169 commits (2026-12-12 to 2026-12-18): crash-report details, the old aurora-j2k decoder removed (#6735), a login
+  under way can be cancelled (#6611), OpenSim profiles list their groups (#6741), one import window for every type
+  (#6556), a new Credits tab in Help › About, and many rendering and interface speed-ups.
+- Conflicts: the locales (routine); aurora-net/lib.rs (our `confluence_weather` and upstream's `connectivity`, both);
+  app.rs (our region weather function and upstream's `fall_seen_at`, both); scene/mod.rs (upstream's comment, our
+  hiding of the weather module's prims kept); scripts/package.ps1 (our names, launcher and logo kept, upstream's
+  font licences step added).
+- rebrand-locales.py: new `KEEP_KEYS`. The Credits tab's "Aurora Viewer team" heading and its intro name Aurora's own
+  people, so they are no longer renamed (that would have credited their work to Confluence).
+- No other new "Aurora" text shown to users (log lines, tests and links only); RELEASE_KEYS unchanged.
+- Four new credentials tests wrote the keychain service as "Aurora Viewer"; they now use `SERVICE` / `MFA_SERVICE`,
+  so they pass under the fork's name. check.ps1 green (16,113 tests).

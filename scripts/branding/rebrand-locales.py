@@ -11,6 +11,7 @@ running this again):
   photo looks, avatar parts, the in-world bridge, the "#Aurora" inventory
   folder the AO code reads, Aurora Weather, etc. In the demo's strings only
   the viewer's own name ("Aurora Viewer") changes.
+- The Credits tab's Aurora team heading and intro stay Aurora's (KEEP_KEYS).
 - The login tagline says the viewer is for OpenSim as well as Second Life.
 - English, French and Japanese are renamed phrase by phrase (below). The other
   languages follow English key by key: where the English value still says
@@ -25,6 +26,10 @@ import io
 import re
 import sys
 
+# Left exactly as Aurora wrote them: the Credits tab's team heading and its
+# intro name the people who make Aurora Viewer, not Confluence's (crediting
+# their work to us would be wrong).
+KEEP_KEYS = ("about-credits-team", "about-credits-team-intro")
 PROTECT_KEYS = ("demo-", "common-aurora-demo", "common-aurora-plaza", "photo-looks-", "world-appearance-aurora", "import-preview-aurora")
 PROTECT_PHRASES = [
     "#Aurora", "Aurora ＡＯ",
@@ -161,6 +166,8 @@ for path in paths:
             key = m.group(1)
             seen = 0
         if line.lstrip().startswith("#"):
+            new = line
+        elif key in KEEP_KEYS:
             new = line
         elif m and key in overrides:
             new = line[: m.end()] + overrides[key]
