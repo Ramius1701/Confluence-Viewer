@@ -544,3 +544,13 @@ plan above is superseded; it stays on file.
 - Known limit: on Linux, Confluence and Aurora share the desktop id `aurora-viewer`, so with both installed the last
   one started owns the menu entry. An id of our own is still to decide.
 - RELEASE_KEYS unchanged. check.ps1 green (17,309 tests).
+
+## Login fixes from Aurora PR #5320 (2026-12-25)
+
+- The review fixes of our PR (33c71a73b, 3353728d4 on `fix/login-transport-cause`) brought here, tested by the owner on
+  Casperia on 2026-12-19: "nothing was sent" only for a plain-http answer to the login's first request; a dropped
+  connection shows its cause; Retrieve keeps an https login only for the same grid on its own host, repairs
+  `https://host:8002/`, and no longer drops the typed login when only the scheme of the grid address changed.
+- The fork's `SecureLogin` stays: a grid that publishes one still gets it as its login.
+- check.ps1 green on the second run. The first failed only on `thread_cpu`'s busy-loop timing test, on a PC loaded by
+  other programs.

@@ -9,4 +9,4 @@ ui-weather-region-sets-none = 現在、リージョンは天気を設定して�
 ui-weather-region-not-followed = 自分だけに見える天気を表示しています
 
 ## Login (OpenSim grids given an https:// address on an http port, aurora-net login.rs)
-login-not-https = このサーバーはそのポートで https を使っていないため、何も送信されませんでした。グリッドが示すログインＵＲＩをそのまま使ってください（ポート付きの http:// アドレス〈多くは :8002〉か、通常ポートのない https:// アドレス）。
+login-not-https = このサーバーはそのポートで https を使っていないため、何も送信されませんでした。グリッドが示すログインＵＲＩをそのまま使ってください。ポート付きの http:// アドレス（多くは :8002）か、通常ポートのない https:// アドレスです。
