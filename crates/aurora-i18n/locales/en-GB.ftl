@@ -178,6 +178,8 @@ ui-options-dlss-install-intro-linux = DLSS is made by NVIDIA and is not part of 
 
 ui-options-colored-sky-ambient = Coloured sky ambient
 
+ui-options-pbr-rendering-hint = Turn this off to save video memory. Confluence keeps the base colour and transparency (alpha) of objects and terrain and skips the secondary PBR texture maps.
+
 ui-options-colored-sky-ambient-help = Light with the sky’s ambient colour at full strength, as the first PBR viewers did, instead of a softened ambient that linear and HDR skies turn grey: warm or tinted skies colour the interiors again. Classic skies keep their colour either way and only get a little brighter. Differs from the Legacy Viewer.
 
 ui-options-planet-curvature-help = Draw the world on a round planet: open water falls away to a real horizon instead of running out to eye level, with the sky below it. Only the view changes: regions, physics and what others see stay flat. On the Earth the drop within the draw distance is a few centimetres; it shows on the far sea. Differs from the Legacy Viewer.
@@ -337,6 +339,12 @@ ui-options-interface-colors-high-contrast = High contrast is on: it keeps its ow
 
 ui-options-accent-color = Accent colour
 
+ui-options-teal-color = Highlight colour
+
+ui-options-teal-color-help = The skin’s teal: the tags of what is worn or active, the group titles in name tags, the notification icons, the tags in menus and the end of the progress bars. Links in chat have their own colours, on the Colours tab.
+
+ui-options-interface-colors-teal-adjusted = The highlight colour was adjusted to stay readable on this background (a 4.5:1 contrast at least).
+
 ui-options-all-interface-colors = Every interface colour
 
 ui-options-color-blindness = Colour blindness
@@ -462,7 +470,7 @@ ui-options-color-vision = Colour vision
 
 session-object-actions-inventory-transfer-canceled-by-the-simulator = Inventory transfer cancelled by the server.
 
-login-camera-limits = As in the Legacy Viewer, the camera stays within the draw distance again and stops in front of walls and objects. To disable these limits again, enable “Unrestricted camera” and “Disable camera collisions” in Preferences › Camera › Behaviour.
+login-camera-limits-stays-above-ground-again = The camera stays above ground and a little away from objects again, and stops in front of walls. To disable these limits again, enable “Unrestricted camera” and “Disable camera collisions” in Preferences › Camera › Behaviour.
 
 build-ui-floaters-unit-meters = Unit (metres)
 

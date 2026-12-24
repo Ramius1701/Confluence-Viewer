@@ -529,3 +529,18 @@ plan above is superseded; it stays on file.
 - No other new "Aurora" text shown to users (log lines, tests and links only); RELEASE_KEYS unchanged.
 - Four new credentials tests wrote the keychain service as "Aurora Viewer"; they now use `SERVICE` / `MFA_SERVICE`,
   so they pass under the fork's name. check.ps1 green (16,113 tests).
+
+## Merge of Aurora's main up to 75e771e4 (2026-12-25)
+
+- 144 commits (2026-12-18 to 2026-12-24): all of Aurora 0.9.15 (tag 890909e2) and 125 commits after it. For OpenSim:
+  objects up to 10,000 m (#6990), folder types of older grids (#7049), Firestorm's transcripts imported on an OpenSim
+  grid (#6618), a limit on asset connections to another grid's hosts (#6991). Also glTF export (#3638), a new mesh
+  loader (`aurora-mesh`, #7043), no stripes on Radeon water (#6878), the Linux viewer adding itself to the menu (#4902).
+- Conflicts: the locales (routine); object_export.rs (upstream's code, our name in the files); docs/LINUX.md
+  (upstream's text, our name); scripts/package.ps1 (ours, plus upstream's `--language=en` and comment).
+- The new Linux menu entry (`desktop_entry.rs`) uses our logo; its by-hand test expects our program name.
+- `SimulatorFeaturesUnknown` (new upstream: a replaced circuit's features go back to unknown) now also clears our
+  `stun_servers`, with its test, so a region's voice servers are not lent to the circuit that replaces it.
+- Known limit: on Linux, Confluence and Aurora share the desktop id `aurora-viewer`, so with both installed the last
+  one started owns the menu entry. An id of our own is still to decide.
+- RELEASE_KEYS unchanged. check.ps1 green (17,309 tests).

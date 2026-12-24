@@ -90,7 +90,7 @@ pub fn body(ui: &mut egui::Ui, p: &Palette, w: &mut WeatherSettings) -> WeatherA
     }
     let one_row = foot_in_one_row(ui, w);
     let (mut list, footer) = widgets::above_footer(ui);
-    egui::ScrollArea::vertical()
+    crate::ui::scroll_area::ScrollArea::vertical()
         .id_salt("weather_cards")
         .auto_shrink([false, false])
         .show(&mut list, |ui| {
