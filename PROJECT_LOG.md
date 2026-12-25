@@ -554,3 +554,16 @@ plan above is superseded; it stays on file.
 - The fork's `SecureLogin` stays: a grid that publishes one still gets it as its login.
 - check.ps1 green on the second run. The first failed only on `thread_cpu`'s busy-loop timing test, on a PC loaded by
   other programs.
+
+## Release v0.9.15 (2026-12-25)
+
+- Tag `v0.9.15` on f24b1f3f9: Aurora's 0.9.15, its 125 later commits (to 2026-12-24) and the #5320 login fixes. The
+  owner chose a full release without a beta first. Release run 51692517667: Windows and Linux published, each
+  `.sha256` signed with Confluence's key and verified; marked Latest. No new media or FFmpeg pack to copy.
+- CI green on f24b1f3f9 for Windows and Linux before the tag. macOS had no GitHub runner then ("not acquired by
+  Runner"), so the owner chose to tag without it, and the release notes said it was untested. Once runners were back,
+  the Mac download was built on a retry (`gh run rerun 51692517667 --failed`, signature verified), and the macOS run
+  51685351964 passed on f24b1f3f9 on its fourth attempt, the Metal demo frame included. Its third attempt had run out
+  of its 75 minutes building without a cache. Nobody has run it on a real Mac.
+- `.github/release-notes-header.md`: the trademark line named Aurora Viewer; it now names Confluence Viewer (v0.9.15's
+  notes were corrected by hand).
